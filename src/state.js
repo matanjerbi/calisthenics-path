@@ -75,6 +75,15 @@ export function deleteSession(id) {
   save();
 }
 
+export function lastSetsFor(exId, n = 2) {
+  const out = [];
+  for (const s of S.sessions) {
+    const it = s.items.find((i) => i.ex === exId);
+    if (it && it.sets.length) { out.push(it.sets); if (out.length >= n) break; }
+  }
+  return out; // [האחרון, זה שלפניו]
+}
+
 export function bestFor(exId) {
   let best = 0, date = null;
   for (const s of S.sessions) for (const it of s.items) if (it.ex === exId) for (const v of it.sets) if (v > best) { best = v; date = s.date; }

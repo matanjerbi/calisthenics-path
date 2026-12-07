@@ -5,13 +5,14 @@ import { mountAnim } from './anim.js';
 import { EX, TRACKS, TRACK, LADDER, unitLabel } from './data/exercises.js';
 import { STATIONS, ZONES, zoneOf } from './data/stations.js';
 import * as store from './state.js';
-import { buildWorkouts, estimateMinutes, WARMUP } from './workout.js';
+import { buildWorkouts, estimateMinutes, WARMUP, suggestFor } from './workout.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const ST = (id) => STATIONS.find((s) => s.id === id);
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'short' });
 const native = Capacitor.isNativePlatform();
+const planLine = (it) => { const g = suggestFor(it); return g.last ? `<br><span class="plan">📈 בפעם הקודמת <span dir="ltr">${g.last.join(' · ')}</span> ← היום <span dir="ltr">${g.sets.join(' · ')}</span></span>` : ''; };
 const warmLi = (w) => `<li class="wl"><span>${w.t}</span><button class="yt-mini" data-yt="${w.yt}" aria-label="הדגמה ביוטיוב">▶</button></li>`;
 const bindYt = (root) => root.querySelectorAll('[data-yt]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); openUrl(b.dataset.yt); });
 
@@ -94,6 +95,18 @@ function beep(freq = 880, ms = 160) {
     o.start(); o.stop(ac.currentTime + ms / 1000);
   } catch (e) { /* */ }
   try { navigator.vibrate && navigator.vibrate(120); } catch (e) { /* */ }
+}
+let wakeSentinel = null;
+async function keepAwake(on) {
+  try {
+    if (native) {
+      const { KeepAwake } = await import('@capacitor-community/keep-awake');
+      if (on) await KeepAwake.keepAwake(); else await KeepAwake.allowSleep();
+    } else if ('wakeLock' in navigator) {
+      if (on && !wakeSentinel) wakeSentinel = await navigator.wakeLock.request('screen');
+      if (!on && wakeSentinel) { await wakeSentinel.release(); wakeSentinel = null; }
+    }
+  } catch (e) { /* */ }
 }
 function openUrl(url) {
   if (native) window.location.href = url; else window.open(url, '_blank');
@@ -215,7 +228,7 @@ function openStation(id) {
       body.innerHTML = `<div class="card warm"><h4>🔥 חימום (לפני כל אימון)</h4><ul>${WARMUP.map(warmLi).join('')}</ul></div>` +
         ws.map((w, i) => `<div class="card wo">
           <div class="wo-head"><h4>${w.title}</h4><span class="pill">~${estimateMinutes(w)} דק'</span></div>
-          <ol>${w.items.map((it) => `<li><b>${EX[it.ex].he}</b>${it.assist ? ' <span class="pill sm">עזר</span>' : ''}<br><span class="muted">${it.text}</span></li>`).join('')}</ol>
+          <ol>${w.items.map((it) => `<li><b>${EX[it.ex].he}</b>${it.assist ? ' <span class="pill sm">עזר</span>' : ''}<br><span class="muted">${it.text}</span>${planLine(it)}</li>`).join('')}</ol>
           <button class="btn full" data-w="${i}">▶ התחל אימון</button></div>`).join('') +
         `<p class="hint">האימון נבנה מהיעדים שעוד לא סימנת בתחנה. מומלץ 3 אימונים בשבוע (A/B לסירוגין), והאימון הקצר – בימים שביניהם.</p>`;
       bindYt(body);
@@ -308,11 +321,12 @@ function sparkline(series) {
 
 // ───────── נגן אימון ─────────
 function startWorkout(w, sid) {
-  const items = w.items.map((it) => ({ ...it, results: [] }));
+  const items = w.items.map((it) => ({ ...it, results: [], sug: suggestFor(it) }));
+  keepAwake(true);
   let idx = 0, set = 0, phase = 'warm', restEnd = 0, timerStart = 0, timerVal = 0, tick = null, stopAnim = null;
   const n = el(`<div class="player"></div>`);
   const stopTick = () => { if (tick) { clearInterval(tick); tick = null; } };
-  const cleanup = () => { stopTick(); stopAnim && stopAnim(); };
+  const cleanup = () => { stopTick(); stopAnim && stopAnim(); keepAwake(false); };
 
   const render = () => {
     stopTick(); stopAnim && stopAnim(); stopAnim = null;
@@ -334,13 +348,14 @@ function startWorkout(w, sid) {
           <div class="muted">${it.text}</div>
           <div class="sets">${Array.from({ length: it.sets }, (_, k) => `<span class="${k < it.results.length ? 'd' : k === set ? 'c' : ''}">${k < it.results.length ? it.results[k] : k + 1}</span>`).join('')}</div>
           <div class="set-label">סט ${set + 1} מתוך ${it.sets}</div>
+          <div class="smart"><div class="smart-goal">🎯 היום בסט הזה: <b>${it.sug.sets[set]}${it.unit === 'sec' ? ' שנ\'' : ''}</b>${it.sug.last ? ` <span class="muted">(בפעם הקודמת: ${it.sug.last[set] ?? it.sug.last[it.sug.last.length - 1]})</span>` : ''}</div><div class="smart-note">${it.sug.note}</div></div>
           ${it.unit === 'sec' ? `
             <div class="timer" id="tm">0</div>
-            <div class="muted">יעד: ${it.target} שנ'</div>
+            <div class="muted">יעד התחנה: ${it.target} שנ'</div>
             <button class="btn big round" id="tbtn">▶ התחל החזקה</button>
             <div class="row center manual"><span class="muted">או הקלד:</span><input type="number" inputmode="numeric" id="manual" placeholder="שניות"></div>` : `
-            <div class="stepper"><button id="minus">−</button><input type="number" inputmode="numeric" id="reps" value="${last ?? Math.min(it.target, 8)}"><button id="plus">+</button></div>
-            <div class="muted">חזרות נקיות שביצעת · יעד ${it.target}</div>`}
+            <div class="stepper"><button id="minus">−</button><input type="number" inputmode="numeric" id="reps" value="${it.sug.sets[set]}"><button id="plus">+</button></div>
+            <div class="muted">חזרות נקיות שביצעת · יעד התחנה ${it.target}</div>`}
         </div>
         <div class="pl-foot"><button class="btn big full" id="doneSet">✓ סיימתי סט</button></div>`;
       stopAnim = mountAnim($('.pl-anim', n), ex.anim);
@@ -355,7 +370,9 @@ function startWorkout(w, sid) {
             tick = setInterval(() => {
               timerVal = Math.floor((Date.now() - timerStart) / 1000);
               tm.textContent = timerVal;
-              if (!beeped && timerVal >= it.target) { beeped = true; beep(1046); tm.classList.add('hit'); }
+              const goal = it.sug.sets[set];
+              if (!beeped && timerVal >= goal) { beeped = true; beep(1046); tm.classList.add('hit'); }
+              if (beeped !== 2 && timerVal >= it.target && it.target > goal) { beeped = 2; beep(1318, 220); }
             }, 200);
           } else { stopTick(); tb.textContent = '↺ שוב'; tb.classList.remove('stop'); }
         };
@@ -534,7 +551,7 @@ function renderToday() {
     <div class="stats"><div><b>${week}</b><span>אימונים השבוע</span></div><div><b>${streak}</b><span>ימים ברצף</span></div><div><b>${STATIONS.filter(store.stationDone).length}</b><span>תחנות הושלמו</span></div></div>
     <div class="card cur-st" id="curSt"><div class="sc-num current">${st.id}</div><div><div class="muted">התחנה שלך · ${zoneOf(st.id).he}</div><b>${st.name}</b><div class="muted">${p}/${st.c.length} יעדים הושלמו</div></div><span class="arrow">‹</span></div>
     <div class="card wo"><div class="wo-head"><h4>⭐ מומלץ להיום</h4><span class="pill">~${estimateMinutes(rec)} דק'</span></div><div class="muted">${rec.title}</div>
-      <ol>${rec.items.map((it) => `<li><b>${EX[it.ex].he}</b> <span class="muted">· ${it.text}</span></li>`).join('')}</ol>
+      <ol>${rec.items.map((it) => `<li><b>${EX[it.ex].he}</b> <span class="muted">· ${it.text}</span>${planLine(it)}</li>`).join('')}</ol>
       <button class="btn full" id="goRec">▶ התחל</button></div>
     <div class="card wo"><div class="wo-head"><h4>⚡ שגרה יומית קצרה</h4><span class="pill">~10 דק'</span></div><div class="muted">ליום מנוחה או כשאין זמן – 3 תרגילים, 2 סטים</div>
       <ol>${short.items.map((it) => `<li><b>${EX[it.ex].he}</b></li>`).join('')}</ol>

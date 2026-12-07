@@ -1,5 +1,5 @@
 import { EX, TRACK, LADDER, ladderIndex } from './data/exercises.js';
-import { isDone } from './state.js';
+import { isDone, lastSetsFor } from './state.js';
 
 const SKILL_TRACKS = ['hs', 'flag', 'planche', 'fl', 'bl', 'mu', 'lsit'];
 const order = (ex) => (SKILL_TRACKS.includes(EX[ex].track) ? 0 : 1);
@@ -66,4 +66,26 @@ export function estimateMinutes(w) {
   let sec = 0;
   for (const it of w.items) sec += it.sets * ((it.unit === 'sec' ? Math.min(it.target, 30) : 40) + it.rest);
   return Math.round(sec / 60) + (w.short ? 0 : 8);
+}
+
+// התקדמות חכמה: יעד לכל סט לפי האימון הקודם (double progression פשוט)
+export function suggestFor(it) {
+  const [last, prev] = lastSetsFor(it.ex, 2);
+  const sec = it.unit === 'sec';
+  if (!last) {
+    const base = sec ? Math.min(it.target, 10) : Math.min(it.target, 5);
+    return { sets: Array(it.sets).fill(base), last: null, mode: 'first', note: 'פעם ראשונה – התחל בנוח ושמור על ביצוע נקי' };
+  }
+  const best = (a) => Math.max(...a);
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  // אם האימון האחרון היה חלש מזה שלפניו – לא מעלים, חוזרים על אותם מספרים
+  const regressed = prev && (best(last) < best(prev) || sum(last) < sum(prev) * 0.85);
+  const step = (v) => (regressed ? 0 : sec ? (v < 10 ? 1 : v < 30 ? 2 : 3) : 1);
+  const sets = Array.from({ length: it.sets }, (_, i) => {
+    const v = last[i] ?? last[last.length - 1];
+    return Math.max(1, v + step(v));
+  });
+  let note = regressed ? 'האימון הקודם היה קשה יותר – היום שומרים על אותם מספרים' : sec ? 'עוד קצת זמן בכל החזקה מהפעם הקודמת' : 'חזרה אחת יותר מהפעם הקודמת בכל סט';
+  if (best(last) >= it.target) note = '🎯 בפעם הקודמת כבר עמדת ביעד – אם הביצוע היה נקי, סמן הצלחה!';
+  return { sets, last, mode: regressed ? 'hold' : 'up', note };
 }

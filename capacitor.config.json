@@ -1,0 +1,9 @@
+{
+  "appId": "com.matanjerbi.calisthenicspath",
+  "appName": "Calisthenics Path",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#0d1422" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#FF8A2A" }
+  }
+}

@@ -243,3 +243,6 @@ textarea { width: 100%; margin-top: 10px; font-family: monospace; font-size: 11p
 
 #toast { position: absolute; left: 50%; bottom: calc(90px + var(--safe-b)); transform: translate(-50%, 20px); background: #f4f7fc; color: #0d1422; padding: 10px 16px; border-radius: 99px; font-weight: 700; font-size: 14px; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 80; white-space: nowrap; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.dialog .col { display: flex; flex-direction: column; gap: 0; }
+.dialog .col .btn.full { margin-top: 8px; }

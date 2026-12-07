@@ -72,7 +72,15 @@ function confirmBox(title, text, okText = 'אישור', cancelText = 'ביטול
   return new Promise((res) => {
     const n = el(`<div class="dialog"><h3>${title}</h3><p>${text}</p><div class="row end"><button class="btn ghost" data-a="0">${cancelText}</button><button class="btn" data-a="1">${okText}</button></div></div>`);
     const close = openLayer(n, { onClose: () => res(false) });
-    n.querySelectorAll('button').forEach((b) => b.onclick = () => { const v = b.dataset.a === '1'; close(); res(v); });
+    n.querySelectorAll('button').forEach((b) => b.onclick = () => { const v = b.dataset.a === '1'; res(v); close(); });
+  });
+}
+function choiceBox(title, text, options) {
+  // options: [{ label, value, cls }]
+  return new Promise((res) => {
+    const n = el(`<div class="dialog"><h3>${title}</h3><p>${text}</p><div class="col">${options.map((o, i) => `<button class="btn full ${o.cls || ''}" data-i="${i}">${o.label}</button>`).join('')}</div></div>`);
+    const close = openLayer(n, { onClose: () => res(null) });
+    n.querySelectorAll('button').forEach((b) => b.onclick = () => { const v = options[+b.dataset.i].value; res(v); close(); });
   });
 }
 function beep(freq = 880, ms = 160) {
@@ -405,7 +413,20 @@ function startWorkout(w, sid) {
     const q = $('[data-quit]', n);
     if (q) q.onclick = async () => {
       if (phase === 'end' || phase === 'warm') { closeLayer(); return; }
-      if (await confirmBox('לצאת מהאימון?', 'הסטים שרשמת עד עכשיו יישמרו.', 'צא ושמור', 'המשך להתאמן')) { phase = 'end'; render(); }
+      const logged = items.filter((it) => it.results.length);
+      const choice = await choiceBox('לצאת מהאימון?', logged.length ? `רשמת עד עכשיו ${logged.reduce((a, it) => a + it.results.length, 0)} סטים.` : 'עוד לא נרשמו סטים באימון הזה.', [
+        ...(logged.length ? [{ label: '💾 צא ושמור', value: 'save' }] : []),
+        { label: '🗑️ צא בלי לשמור', value: 'discard', cls: 'ghost' },
+        { label: '💪 המשך להתאמן', value: 'stay', cls: 'ghost' },
+      ]);
+      if (choice === 'save') {
+        store.addSession({ id: Date.now(), date: new Date().toISOString(), station: sid, key: w.key, title: w.title, items: logged.map((it) => ({ ex: it.ex, sets: it.results })) });
+        closeLayer(); renderToday(); renderHistory();
+        toast('האימון נשמר 💪');
+      } else if (choice === 'discard') {
+        closeLayer();
+        toast('יצאת בלי לשמור');
+      }
     };
   };
 

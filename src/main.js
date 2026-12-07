@@ -550,10 +550,20 @@ function renderHistory() {
     <h3 class="sub">🗓️ אימונים</h3>
     ${S.sessions.length ? S.sessions.map((s) => `<details class="card sess"><summary><b>${fmtDate(s.date)}</b> · תחנה ${s.station} <span class="muted">· ${s.items.length} תרגילים</span></summary>
       ${s.items.map((it) => `<div class="sum-row"><span>${EX[it.ex] ? EX[it.ex].he : it.ex}</span><b>${it.sets.join(' · ')}</b></div>`).join('')}
-      <div class="muted small">${s.title}</div></details>`).join('') : '<div class="empty">עוד אין אימונים. התחל אימון מהתחנה שלך או מ"אימון היום" 💪</div>'}
+      <div class="muted small">${s.title}</div>
+      <button class="btn full danger sm" data-del="${s.id}">🗑️ מחק אימון</button></details>`).join('') : '<div class="empty">עוד אין אימונים. התחל אימון מהתחנה שלך או מ"אימון היום" 💪</div>'}
     <h3 class="sub">✅ יעדים שהושגו</h3>
     <div class="card">${Object.entries(S.done).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 30).map(([k, d]) => { const [sid, ex] = k.split(':'); return `<div class="sum-row"><span>${EX[ex] ? EX[ex].he : ex} <span class="muted">(תחנה ${sid})</span></span><span class="muted">${fmtDate(d)}</span></div>`; }).join('') || '<span class="muted">עוד אין</span>'}</div>`;
   v.querySelectorAll('.pb').forEach((b) => b.onclick = () => openExercise(b.dataset.ex, null));
+  v.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
+    const sess = S.sessions.find((x) => String(x.id) === b.dataset.del);
+    if (!sess) return;
+    if (await confirmBox('למחוק את האימון?', `האימון מ-${fmtDate(sess.date)} (תחנה ${sess.station}) יימחק מההיסטוריה ומהשיאים. יעדים שסימנת לא יימחקו.`, 'מחק')) {
+      store.deleteSession(sess.id);
+      renderHistory(); renderToday();
+      toast('האימון נמחק');
+    }
+  });
 }
 
 // ───────── הגדרות ─────────

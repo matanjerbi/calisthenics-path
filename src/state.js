@@ -70,6 +70,11 @@ export function addSession(sess) {
   save();
 }
 
+export function deleteSession(id) {
+  S.sessions = S.sessions.filter((x) => x.id !== id);
+  save();
+}
+
 export function bestFor(exId) {
   let best = 0, date = null;
   for (const s of S.sessions) for (const it of s.items) if (it.ex === exId) for (const v of it.sets) if (v > best) { best = v; date = s.date; }

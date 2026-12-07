@@ -12,6 +12,8 @@ const el = (html) => { const t = document.createElement('template'); t.innerHTML
 const ST = (id) => STATIONS.find((s) => s.id === id);
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'short' });
 const native = Capacitor.isNativePlatform();
+const warmLi = (w) => `<li class="wl"><span>${w.t}</span><button class="yt-mini" data-yt="${w.yt}" aria-label="הדגמה ביוטיוב">▶</button></li>`;
+const bindYt = (root) => root.querySelectorAll('[data-yt]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); openUrl(b.dataset.yt); });
 
 const app = $('#app');
 app.innerHTML = `
@@ -210,12 +212,13 @@ function openStation(id) {
       body.querySelectorAll('.ex-card').forEach((c) => c.onclick = () => openExercise(c.dataset.ex, id));
     } else {
       const ws = buildWorkouts(st);
-      body.innerHTML = `<div class="card warm"><h4>🔥 חימום (לפני כל אימון)</h4><ul>${WARMUP.map((w) => `<li>${w}</li>`).join('')}</ul></div>` +
+      body.innerHTML = `<div class="card warm"><h4>🔥 חימום (לפני כל אימון)</h4><ul>${WARMUP.map(warmLi).join('')}</ul></div>` +
         ws.map((w, i) => `<div class="card wo">
           <div class="wo-head"><h4>${w.title}</h4><span class="pill">~${estimateMinutes(w)} דק'</span></div>
           <ol>${w.items.map((it) => `<li><b>${EX[it.ex].he}</b>${it.assist ? ' <span class="pill sm">עזר</span>' : ''}<br><span class="muted">${it.text}</span></li>`).join('')}</ol>
           <button class="btn full" data-w="${i}">▶ התחל אימון</button></div>`).join('') +
         `<p class="hint">האימון נבנה מהיעדים שעוד לא סימנת בתחנה. מומלץ 3 אימונים בשבוע (A/B לסירוגין), והאימון הקצר – בימים שביניהם.</p>`;
+      bindYt(body);
       body.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => startWorkout(ws[+b.dataset.w], id));
     }
     n.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
@@ -315,9 +318,10 @@ function startWorkout(w, sid) {
     stopTick(); stopAnim && stopAnim(); stopAnim = null;
     if (phase === 'warm') {
       n.innerHTML = `<div class="pl-head"><button class="x" data-quit>✕</button><div>${w.title}</div></div>
-        <div class="pl-body"><div class="big-emoji">🔥</div><h2>חימום</h2><ul class="warm-list">${WARMUP.map((x) => `<li>${x}</li>`).join('')}</ul>
+        <div class="pl-body"><div class="big-emoji">🔥</div><h2>חימום</h2><ul class="warm-list">${WARMUP.map(warmLi).join('')}</ul>
         <p class="hint">${items.length} תרגילים · ~${estimateMinutes(w)} דק'. בתרגילים חד-צדדיים – רשום את הצד החלש.</p></div>
         <div class="pl-foot"><button class="btn big full" id="go">סיימתי חימום – יאללה ▶</button></div>`;
+      bindYt(n);
       $('#go', n).onclick = () => { phase = 'work'; render(); };
     } else if (phase === 'work') {
       const it = items[idx], ex = EX[it.ex];

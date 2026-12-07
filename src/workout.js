@@ -4,13 +4,14 @@ import { isDone } from './state.js';
 const SKILL_TRACKS = ['hs', 'flag', 'planche', 'fl', 'bl', 'mu', 'lsit'];
 const order = (ex) => (SKILL_TRACKS.includes(EX[ex].track) ? 0 : 1);
 
+const ytq = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 export const WARMUP = [
-  'סיבובי כתפיים וזרועות – 30 שנ\'',
-  'הכנת מפרקי כף יד (על הרצפה, לפנים ולאחור) – 1 דק\'',
-  'משיכות שכמות על המוט ×10',
-  'Cat-camel (גב חתול-גמל) ×10',
-  'סקוואט עמוק ×10',
-  'שכיבות סמיכה קלות ×5',
+  { t: 'סיבובי כתפיים וזרועות – 30 שנ\'', yt: ytq('arm circles shoulder warm up') },
+  { t: 'הכנת מפרקי כף יד (על הרצפה, לפנים ולאחור) – 1 דק\'', yt: ytq('GMB wrist warm up calisthenics') },
+  { t: 'משיכות שכמות על המוט ×10', yt: ytq('scapular pull ups tutorial') },
+  { t: 'Cat-camel (גב חתול-גמל) ×10', yt: ytq('cat camel exercise') },
+  { t: 'סקוואט עמוק ×10', yt: ytq('deep bodyweight squat warm up') },
+  { t: 'שכיבות סמיכה קלות ×5', yt: ytq('push up warm up form') },
 ];
 
 function itemFor(c, sets = 3) {

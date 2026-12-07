@@ -246,3 +246,6 @@ textarea { width: 100%; margin-top: 10px; font-family: monospace; font-size: 11p
 
 .dialog .col { display: flex; flex-direction: column; gap: 0; }
 .dialog .col .btn.full { margin-top: 8px; }
+.wl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wl span { flex: 1; }
+.yt-mini { flex: none; width: 26px; height: 20px; border-radius: 6px; background: #c4302b; color: #fff; font-size: 10px; line-height: 20px; padding: 0; opacity: 0.9; }

@@ -368,10 +368,12 @@ export class Mountain {
     const end = (e) => {
       if (!down) return;
       this.dragging = false;
-      if (moved < 10) this._tap(e.clientX, e.clientY);
+      this._tapOk = moved < 10;
       down = null;
     };
     el.addEventListener('pointerup', end);
+    // פותחים תחנה רק על אירוע click (ולא pointerup) – אחרת ה-click "נוחת" על המסך שנפתח
+    el.addEventListener('click', (e) => { if (this._tapOk) { this._tapOk = false; this._tap(e.clientX, e.clientY); } });
     el.addEventListener('pointercancel', () => { down = null; this.dragging = false; });
     el.addEventListener('wheel', (e) => { this.uTarget = THREE.MathUtils.clamp(this.uTarget - e.deltaY / 4000, 0, 1); }, { passive: true });
   }

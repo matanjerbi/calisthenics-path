@@ -44,6 +44,9 @@ const stack = [];
 function openLayer(node, { onClose } = {}) {
   const wrap = el(`<div class="overlay"></div>`);
   wrap.appendChild(node);
+  // הגנה מ"לחיצת רפאים": בחצי השנייה הראשונה המסך החדש לא מגיב לנגיעות
+  wrap.style.pointerEvents = 'none';
+  setTimeout(() => { wrap.style.pointerEvents = ''; }, 400);
   $('#layer').appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add('in'));
   const entry = { wrap, onClose };

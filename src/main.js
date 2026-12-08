@@ -2,10 +2,10 @@ import './styles.css';
 import { Capacitor } from '@capacitor/core';
 import { Mountain } from './mountain.js';
 import { mountAnim } from './anim.js';
-import { EX, TRACKS, TRACK, LADDER, unitLabel } from './data/exercises.js';
+import { EX, TRACKS, TRACK, LADDER, unitLabel, KIND, optRx } from './data/exercises.js';
 import { STATIONS, ZONES, zoneOf } from './data/stations.js';
 import * as store from './state.js';
-import { buildWorkouts, estimateMinutes, WARMUP, suggestFor, optionalFor, optionalLocked } from './workout.js';
+import { buildWorkouts, estimateMinutes, WARMUP, suggestFor, optionalFor } from './workout.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -182,7 +182,7 @@ function openStation(id) {
       </div>
       ${locked ? `<div class="lock-note">🔒 התחנה נעולה – אפשר להציץ ולהתכונן. היא תיפתח אחרי שתסיים את תחנה ${store.currentStationId()}.</div>` : ''}
       ${s === 'done' ? `<div class="done-note">✅ התחנה הושלמה! כל הכבוד.</div>` : ''}
-      <button class="free-btn" data-free>🎨 פריסטייל וזרימה <span>· רשות · ${optionalFor(id).length} תרגילים${optionalFor(id).some((e) => e.min === id) ? ' · <b>חדש כאן!</b>' : ''}</span>${store.state().freestyle ? '<em>פעיל באימונים ✓</em>' : ''}</button>
+      <button class="free-btn" data-free>🎨 תרגילי רשות היברידיים <span>· ${optionalFor(id).length} בתחנה · מתפרץ, קואורדינציה, סבולת ושריר</span>${store.optSelected(id).length ? `<em>${store.optSelected(id).length} באימונים ✓</em>` : ''}</button>
       <div class="seg">
         <button data-tab="goals" class="${tab === 'goals' ? 'on' : ''}">תנאי מעבר</button>
         <button data-tab="ex" class="${tab === 'ex' ? 'on' : ''}">תרגילים</button>
@@ -249,25 +249,34 @@ function openFreestyle(sid, onChange) {
   let cleanups = [];
   const render = () => {
     cleanups.forEach((f) => f()); cleanups = [];
-    const on = store.state().freestyle;
-    const open = optionalFor(sid), locked = optionalLocked(sid);
-    const card = (e) => `<div class="ex-card" data-ex="${e.id}"><div class="ex-anim" data-anim="${e.anim}"></div>
-      <div class="kind ${e.kind}">${e.kind === 'flow' ? '🌀 זרימה' : '💥 פריסטייל'}${e.min === sid ? ' · חדש!' : ''}</div>
-      <div class="ex-name">${e.he}</div><div class="ex-target">${e.rx.text}</div></div>`;
+    const list = optionalFor(sid);
+    const sel = new Set(store.optSelected(sid));
     n.innerHTML = `<div class="ex-top"><button class="x" data-close>✕</button><div class="track-tag">תחנה ${sid} · ${ST(sid).name}</div></div>
-      <h2>🎨 פריסטייל וזרימה</h2>
-      <p class="hint">תרגילי רשות בסגנון פריסטייל קליסטניקס ו-Animal Flow: קואורדינציה, זרימה ותנועות מתפרצות. הם לא חלק מתנאי המעבר. בכל תחנה נפתחים תרגילים שמתאימים לרמה שלך.</p>
-      <label class="switch-row card"><span><b>להוסיף לאימונים שלי</b><br><span class="muted">תרגיל זרימה בתחילת כל אימון ותרגיל פריסטייל בסוף, מתחלפים בין אימונים</span></span><input type="checkbox" id="freeOn" ${on ? 'checked' : ''}></label>
-      <h3 class="sub">פתוחים בתחנה הזו (${open.length})</h3>
-      <div class="ex-grid">${open.map(card).join('')}</div>
-      ${locked.length ? `<h3 class="sub">🔒 נפתחים בהמשך המסלול</h3><div class="locked-list">${locked.map((e) => `<button class="lk" data-ex="${e.id}"><span>${e.kind === 'flow' ? '🌀' : '💥'} ${e.he}</span><span class="muted">תחנה ${e.min}</span></button>`).join('')}</div>` : ''}`;
-    n.querySelectorAll('.ex-anim').forEach((a) => cleanups.push(mountAnim(a, a.dataset.anim)));
-    n.querySelectorAll('[data-ex]').forEach((c) => c.onclick = () => openExercise(c.dataset.ex, null));
-    $('#freeOn', n).onchange = (e) => {
-      store.state().freestyle = e.target.checked; store.save();
-      toast(e.target.checked ? '🎨 תרגילי הרשות נוספו לאימונים' : 'תרגילי הרשות הוסרו מהאימונים');
+      <h2>🎨 תרגילי רשות היברידיים</h2>
+      <p class="hint">תוספות שמתבלות את האימון: כוח מתפרץ, קואורדינציה, סבולת ובניית שריר. הם לא חלק מתנאי המעבר. בכל תחנה מוצעים 3–5 תרגילים, והם מתחלפים ומתקדמים לאורך המסלול. סמן את אלה שאתה רוצה, והם ייכנסו לאימונים של התחנה.</p>
+      <div class="opt-list">${list.map((e) => {
+        const r = optRx(e, sid);
+        const on = sel.has(e.id);
+        const isNew = e.from === sid, last = e.to === sid;
+        return `<div class="opt ${on ? 'on' : ''}">
+          <div class="opt-anim" data-anim="${e.anim}" data-ex="${e.id}"></div>
+          <div class="opt-txt" data-ex="${e.id}">
+            <div class="kind ${e.kind}">${KIND[e.kind]}${isNew ? ' · <b>חדש!</b>' : ''}${last && !isNew ? ' · תחנה אחרונה' : ''}</div>
+            <div class="ex-name">${e.he}</div>
+            <div class="ex-target">${r.text}</div>
+            ${e.gear ? `<div class="gear">🏋️ דרוש ציוד נוסף: ${e.gear}</div>` : ''}
+          </div>
+          <button class="opt-add ${on ? 'on' : ''}" data-add="${e.id}">${on ? '✓ באימון' : '+ הוסף'}</button>
+        </div>`;
+      }).join('')}</div>
+      <p class="hint">💡 טיפ: 1–2 תרגילים לאימון זה מספיק. תרגיל שנבחר נכנס לאימון A או B לסירוגין.</p>`;
+    n.querySelectorAll('.opt-anim').forEach((a) => cleanups.push(mountAnim(a, a.dataset.anim)));
+    n.querySelectorAll('[data-ex]').forEach((c) => c.onclick = () => openExercise(c.dataset.ex, sid));
+    n.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => {
+      const on = store.toggleOpt(sid, b.dataset.add);
+      toast(on ? '➕ נוסף לאימונים של התחנה' : 'הוסר מהאימונים');
       renderToday(); onChange && onChange(); render();
-    };
+    });
     $('[data-close]', n).onclick = () => closeLayer();
   };
   render();
@@ -323,17 +332,18 @@ function openExercise(exId, sid) {
   const best = store.bestFor(exId);
   const series = store.seriesFor(exId);
   const n = el(`<div class="sheet ex-sheet">
-    <div class="ex-top"><button class="x" data-close>✕</button><div class="track-tag">${TRACK[ex.track].icon} ${TRACK[ex.track].he} · שלב ${i + 1}/${lad.length}</div></div>
+    <div class="ex-top"><button class="x" data-close>✕</button><div class="track-tag">${ex.rx ? KIND[ex.kind] + ' · תרגיל רשות' : `${TRACK[ex.track].icon} ${TRACK[ex.track].he} · שלב ${i + 1}/${lad.length}`}</div></div>
     <div class="ex-hero"></div>
     <h2>${ex.he}</h2><div class="en">${ex.en}</div>
     ${cond ? `<div class="target-big">🎯 יעד בתחנה ${sid}: <b>${unitLabel(ex, cond.v)}</b></div>` : ''}
-    ${ex.rx ? `<div class="target-big">🎨 תרגיל רשות · מומלץ מתחנה ${ex.min}<br><b>${ex.rx.text}</b></div>` : ''}
-    <div class="row chips"><span class="pill">🧰 ${ex.equip}</span>${best.best ? `<span class="pill good">🏅 שיא: ${best.best} ${ex.unit === 'sec' ? 'שנ\'' : 'חזרות'}</span>` : ''}</div>
+    ${ex.rx ? `<div class="target-big">🎨 תרגיל רשות · ${KIND[ex.kind]} · מוצע בתחנות ${ex.from}–${ex.to}<br><b>${optRx(ex, sid || ex.from).text}</b></div>` : ''}
+    ${ex.gear ? `<div class="gear big">🏋️ דרוש ציוד נוסף: <b>${ex.gear}</b></div>` : ''}
+    <div class="row chips">${ex.gear ? '' : `<span class="pill">🧰 ${ex.equip}</span>`}${best.best ? `<span class="pill good">🏅 שיא: ${best.best} ${ex.unit === 'sec' ? 'שנ\'' : 'חזרות'}</span>` : ''}</div>
     <button class="btn yt" id="ytBtn">▶ הדגמה ביוטיוב</button>
     <div class="card"><h4>✅ איך מבצעים</h4><ul>${ex.cues.map((c) => `<li>${c}</li>`).join('')}</ul></div>
     <div class="card"><h4>⚠️ טעויות נפוצות</h4><ul>${ex.mistakes.map((c) => `<li>${c}</li>`).join('')}</ul></div>
     ${series.length > 1 ? `<div class="card"><h4>📈 ההתקדמות שלך</h4>${sparkline(series)}</div>` : ''}
-    <div class="card"><h4>🪜 הסולם של ${TRACK[ex.track].he}</h4><div class="ladder">${lad.map((id, k) => `<button class="lad ${k === i ? 'cur' : k < i ? 'past' : ''}" data-ex="${id}"><span>${k + 1}</span>${EX[id].he}</button>`).join('')}</div></div>
+    ${ex.rx ? '' : `<div class="card"><h4>🪜 הסולם של ${TRACK[ex.track].he}</h4><div class="ladder">${lad.map((id, k) => `<button class="lad ${k === i ? 'cur' : k < i ? 'past' : ''}" data-ex="${id}"><span>${k + 1}</span>${EX[id].he}</button>`).join('')}</div></div>`}
   </div>`);
   const stop = mountAnim($('.ex-hero', n), ex.anim);
   $('#ytBtn', n).onclick = () => openUrl(ex.yt);

@@ -11,7 +11,7 @@ const fresh = () => ({
   placement: null,   // { trackId: { ex, v } }
   reminders: { enabled: false, days: [1, 3, 5], time: '19:00' },
   lastWorkout: null,
-  freestyle: false,  // תרגילי רשות באימונים
+  optSel: {},        // { stationId: [exId] } תרגילי רשות שנבחרו לאימונים
 });
 
 let S = load();
@@ -83,6 +83,16 @@ export function lastSetsFor(exId, n = 2) {
     if (it && it.sets.length) { out.push(it.sets); if (out.length >= n) break; }
   }
   return out; // [האחרון, זה שלפניו]
+}
+
+export const optSelected = (sid) => S.optSel?.[sid] || [];
+export function toggleOpt(sid, exId) {
+  S.optSel = S.optSel || {};
+  const cur = new Set(S.optSel[sid] || []);
+  cur.has(exId) ? cur.delete(exId) : cur.add(exId);
+  S.optSel[sid] = [...cur];
+  save();
+  return cur.has(exId);
 }
 
 export function bestFor(exId) {

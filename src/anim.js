@@ -212,6 +212,69 @@ export const ANIMS = {
     { t: 95, a: [-75, 95], l: [-82, -82], anchor: 'hand1', at: BAR },
     { t: 75, a: [-110, 70], l: [-92, -92], anchor: 'hand1', at: BAR },
     { t: 115, a: [-45, 110], l: [-72, -72], anchor: 'hand1', at: BAR }], durs: [900, 900, 900] },
+
+  // ───── היברידי ─────
+  squat_jump: { eq: [], frames: [
+    { t: 90, a: [-80, -80], l: [-90, -90], anchor: 'foot1', at: [100, GY] },
+    { t: 55, a: [-120, -120], l: [-15, -105], anchor: 'foot1', at: [100, GY] },
+    { t: 92, a: [100, 100], l: [-92, -92], anchor: 'foot1', at: [100, GY - 24] }], durs: [600, 300, 700] },
+  tuck_jump: { eq: [], frames: [
+    { t: 90, a: [-80, -80], l: [-90, -90], anchor: 'hip', at: [100, GY - 38] },
+    { t: 60, a: [-110, -110], l: [-15, -105], anchor: 'hip', at: [96, GY - 23] },
+    { t: 90, a: [10, 10], l: [30, -95], anchor: 'hip', at: [100, GY - 64] }], durs: [500, 300, 600] },
+  jump_rope: { eq: [], holds: 'rope', frames: [
+    { t: 90, a: [-70, -20], l: [-90, -90], anchor: 'foot1', at: [100, GY] },
+    { t: 90, a: [-70, -20], l: [-92, -95], anchor: 'foot1', at: [100, GY - 7] }], durs: [220, 220] },
+  mountain_climber: { eq: [], frames: [
+    { t: 22, a: [-88, -88], anchor: 'hand1', at: [130, GY], ik: [104, GY - 12], ik2: [64, GY], bend: 1 },
+    { t: 22, a: [-88, -88], anchor: 'hand1', at: [130, GY], ik: [64, GY], ik2: [104, GY - 12], bend: 1 }], durs: [300, 300] },
+  kb_swing: { eq: [], holds: 'kb', frames: [
+    { t: 30, a: [-115, -115], l: [-75, -100], anchor: 'foot1', at: [100, GY] },
+    { t: 92, a: [5, 5], l: [-90, -90], anchor: 'foot1', at: [100, GY] }], durs: [600, 600] },
+  incline_plyo: { eq: [['box', 118, 122, 34, 18]], frames: [
+    { t: 41.8, a: [-85, -85], anchor: 'hand1', at: [132, 122], ik: [76, GY] },
+    { t: 27.8, a: [-150, -12], anchor: 'hand1', at: [132, 122], ik: [76, GY] },
+    { t: 50, a: [-45, -45], anchor: 'hand1', at: [140, 110], ik: [76, GY] }], durs: [700, 300, 600] },
+  burpee: { eq: [], frames: [
+    { t: 90, a: [-90, -90], l: [-90, -90], anchor: 'foot1', at: [80, GY] },
+    { t: 25, a: [-95, -95], l: [-20, -110], anchor: 'foot1', at: [80, GY] },
+    { t: 22, a: [-88, -88], l: [202, 202], anchor: 'foot1', at: [80, GY] },
+    { t: 25, a: [-95, -95], l: [-20, -110], anchor: 'foot1', at: [80, GY] },
+    { t: 92, a: [95, 95], l: [-90, -90], anchor: 'foot1', at: [80, GY - 22] }], durs: [400, 400, 450, 400, 700] },
+  db_row: { eq: [['box', 112, 112, 60, 28]], holds: 'db', frames: [
+    { t: 8, a: [-90, -90], b: [-88, -88], l: [-80, -95], anchor: 'foot1', at: [86, GY] },
+    { t: 8, a: [165, -80], b: [-88, -88], l: [-80, -95], anchor: 'foot1', at: [86, GY] }], durs: [900, 900] },
+  goblet_squat: { eq: [], holds: 'kb', frames: [
+    { t: 90, a: [-60, 115], l: [-90, -90], anchor: 'foot1', at: [100, GY] },
+    { t: 60, a: [-40, 120], l: [-12, -105], anchor: 'foot1', at: [100, GY] }], durs: [1300, 900] },
+  farmer_carry: { eq: [], holds: 'db2', frames: [
+    { t: 90, a: [-92, -92], b: [-88, -88], l: [-75, -95], m: [-105, -110], anchor: 'hip', at: [100, GY - 36] },
+    { t: 90, a: [-88, -88], b: [-92, -92], l: [-105, -110], m: [-75, -95], anchor: 'hip', at: [100, GY - 36] }], durs: [500, 500] },
+  toes_to_bar: { eq: [bar], frames: [HANG, { ...HANG, t: 125, l: [55, 55] }], durs: [900, 900] },
+  jump_lunge: { eq: [], frames: [
+    { t: 88, a: [-60, -120], l: [-25, -95], m: [-115, -175], anchor: 'hip', at: [100, GY - 24] },
+    { t: 90, a: [-90, -90], l: [-80, -100], m: [-100, -120], anchor: 'hip', at: [100, GY - 50] },
+    { t: 88, a: [-120, -60], l: [-115, -175], m: [-25, -95], anchor: 'hip', at: [100, GY - 24] }], durs: [450, 450, 700] },
+  weighted_dip: { eq: [pbars], holds: 'plate', frames: [SUPPORT, { t: 65, a: [-170, -60], l: [-120, -170], anchor: 'hand1', at: PB }], durs: [1100, 1100] },
+  ball_slam: { eq: [], holds: 'ball', frames: [
+    { t: 95, a: [100, 95], l: [-90, -90], anchor: 'foot1', at: [100, GY] },
+    { t: 40, a: [-50, -50], l: [-40, -110], anchor: 'foot1', at: [100, GY] }], durs: [500, 700] },
+  skin_the_cat: { eq: [bar], frames: [
+    { ...HANG },
+    { t: -70, a: [95, 95], l: [100, -60], anchor: 'hand1', at: BAR },
+    { t: 70, a: [125, 125], l: [-80, -130], anchor: 'hand1', at: BAR }], durs: [1200, 1200, 1400] },
+  weighted_pullup: { eq: [bar], holds: 'plate', frames: [{ ...HANG, l: [-85, -85] }, { t: 95, a: [-75, 95], l: [-82, -82], anchor: 'hand1', at: BAR }], durs: [1200, 1200] },
+  weighted_mu: { eq: [bar], holds: 'plate', ...MU_FRAMES(BAR, false) },
+  weighted_pistol: { eq: [], holds: 'kb', frames: [{ t: 88, a: [-40, 120], l: [-90, -90], m: [-50, -50], anchor: 'foot1', at: [105, GY] }, { t: 50, a: [-20, 120], l: [5, -110], m: [5, 5], anchor: 'foot1', at: [105, GY] }], durs: [1300, 1300] },
+  dragon_flag: { eq: [['box', 30, 118, 90, 22]], frames: [
+    { t: -125, a: [168, 168], l: [55, 55], anchor: 'shoulder', at: [52, 114] },
+    { t: -165, a: [168, 168], l: [15, 15], anchor: 'shoulder', at: [52, 114] }], durs: [2200, 1200] },
+  handstand_walk: { eq: [], frames: [
+    { t: -88, a: [-92, -92], b: [-80, -80], l: [92, 92], anchor: 'hand1', at: [86, GY] },
+    { t: -86, a: [-100, -100], b: [-90, -90], l: [94, 94], anchor: 'hand2', at: [112, GY] }], durs: [600, 600] },
+  windshield: { eq: [bar], frames: [{ ...HANG, t: 120, l: [62, 62], m: [48, 48] }, { ...HANG, t: 112, l: [45, 45], m: [65, 65] }], durs: [900, 900] },
+  clap_dips: { eq: [pbars], frames: [SUPPORT, { t: 65, a: [-170, -60], l: [-120, -170], anchor: 'hand1', at: PB }, { t: 85, a: [-60, -60], l: [-100, -150], anchor: 'hand1', at: [104, 66] }], durs: [800, 350, 700] },
+  l_sit_pullup: { eq: [bar], frames: [{ ...HANG, t: 95, l: [-2, -2] }, { t: 100, a: [-75, 95], l: [-5, -5], anchor: 'hand1', at: BAR }], durs: [1200, 1200] },
   // Muscle-up
   muscle_up: { eq: [bar], ...MU_FRAMES(BAR, false) },
   low_bar_transition: { eq: [['bar', 100, 102]], ...MU_FRAMES([100, 102], true) },
@@ -223,7 +286,7 @@ function drawEq(eq) {
   return out;
 }
 
-function figure(P) {
+function figure(P, holds) {
   const L = (p, q, cls) => { const A = toSvg(p), B = toSvg(q); return `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" class="${cls}"/>`; };
   const h = toSvg(P.head);
   return [
@@ -232,7 +295,24 @@ function figure(P) {
     L(P.hip, P.k1, 'fg'), L(P.k1, P.f1, 'fg'),
     L(P.s, P.e1, 'fg'), L(P.e1, P.h1, 'fg'),
     `<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="${HEAD}" class="fg-head"/>`,
+    holdsSvg(P, holds),
   ].join('');
+}
+
+function holdsSvg(P, holds) {
+  if (!holds) return '';
+  const c = (p, r, cls) => { const q = toSvg(p); return `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r}" class="${cls}"/>`; };
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  if (holds === 'kb') return c(P.h1, 5.5, 'eq-kb');
+  if (holds === 'ball') return c(P.h1, 7, 'eq-ball');
+  if (holds === 'db') return c(P.h1, 4.5, 'eq-kb');
+  if (holds === 'db2') return c(P.h1, 4.5, 'eq-kb') + c(P.h2, 4.5, 'eq-kb');
+  if (holds === 'plate') return c([P.hip[0], P.hip[1] - 9], 6, 'eq-plate');
+  if (holds === 'rope') {
+    const a = toSvg(P.h1), f = toSvg(P.f1);
+    return `<path d="M${a[0]} ${a[1]} Q ${f[0] + 30} ${f[1] + 14} ${a[0] - 4} ${a[1]}" class="eq-rope2"/>`;
+  }
+  return '';
 }
 
 // יוצר אלמנט אנימציה ומחזיר פונקציית ניקוי
@@ -282,10 +362,10 @@ export function mountAnim(container, animId, opts = {}) {
   function tick(now) {
     if (!alive) return;
     if (!container.isConnected) { alive = false; return; }
-    figG.innerHTML = figure(solve(poseAt(now - start)));
+    figG.innerHTML = figure(solve(poseAt(now - start)), def.holds);
     raf = requestAnimationFrame(tick);
   }
-  if (opts.static) figG.innerHTML = figure(solve(poseAt(def.hold ? 0 : (durs[0] || 0))));
+  if (opts.static) figG.innerHTML = figure(solve(poseAt(def.hold ? 0 : (durs[0] || 0))), def.holds);
   else raf = requestAnimationFrame(tick);
   return () => { alive = false; cancelAnimationFrame(raf); };
 }

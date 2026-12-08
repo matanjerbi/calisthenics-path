@@ -1,5 +1,5 @@
-import { EX, TRACK, LADDER, ladderIndex, OPTIONAL } from './data/exercises.js';
-import { isDone, lastSetsFor, state } from './state.js';
+import { EX, TRACK, LADDER, ladderIndex, OPTIONAL, optRx } from './data/exercises.js';
+import { isDone, lastSetsFor, state, optSelected } from './state.js';
 
 const SKILL_TRACKS = ['hs', 'flag', 'planche', 'fl', 'bl', 'mu', 'lsit'];
 const order = (ex) => (SKILL_TRACKS.includes(EX[ex].track) ? 0 : 1);
@@ -56,16 +56,12 @@ export function buildWorkouts(st) {
   } else {
     out.push({ key: `${st.id}-F`, title: 'אימון מלא לתחנה', items });
   }
-  // תרגילי רשות: זרימה בהתחלה ופריסטייל בסוף – מתחלפים בין אימונים
-  if (state().freestyle) {
-    const flows = optionalFor(st.id).filter((e) => e.kind === 'flow');
-    const frees = optionalFor(st.id).filter((e) => e.kind === 'free');
-    const rot = state().sessions.length;
-    out.forEach((w, k) => {
-      if (flows.length) w.items.unshift(optItem(flows[(rot + k) % flows.length]));
-      if (frees.length) w.items.push(optItem(frees[(rot + k) % frees.length]));
-    });
-  }
+  // תרגילי רשות שבחרת בתחנה: קואורדינציה בתחילת האימון, השאר בסוף. מחולקים בין אימון A ל-B
+  const chosen = optSelected(st.id).map((id) => EX[id]).filter((e) => e && e.from <= st.id && st.id <= e.to);
+  chosen.forEach((e, k) => {
+    const w = out[k % out.length];
+    if (e.kind === 'coord') w.items.unshift(optItem(e, st.id)); else w.items.push(optItem(e, st.id));
+  });
   // אימון יומי קצר – 3 תרגילים, 2 סטים
   const short = list.slice(0, 3).map((c) => ({ ...itemFor(c, 2), rest: 60 }));
   out.push({ key: `${st.id}-S`, title: 'אימון יומי קצר · ~10 דק\'', items: short, short: true });
@@ -100,8 +96,8 @@ export function suggestFor(it) {
   return { sets, last, mode: regressed ? 'hold' : 'up', note };
 }
 
-export const optionalFor = (stationId) => OPTIONAL.filter((e) => e.min <= stationId);
-export const optionalLocked = (stationId) => OPTIONAL.filter((e) => e.min > stationId);
-export function optItem(e) {
-  return { ex: e.id, sets: e.rx.sets, unit: e.unit, target: e.rx.target, rest: e.rx.rest, text: e.rx.text, optional: true };
+export const optionalFor = (stationId) => OPTIONAL.filter((e) => e.from <= stationId && stationId <= e.to);
+export function optItem(e, stationId) {
+  const r = optRx(e, stationId);
+  return { ex: e.id, sets: r.sets, unit: e.unit, target: r.target, rest: r.rest, text: r.text, optional: true };
 }

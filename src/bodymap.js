@@ -1,4 +1,4 @@
-// מפת גוף קטנה (מלפנים ומאחור). אזור עיקרי = כתום, משני = כתום בהיר, השאר אפור.
+// מפת גוף קטנה (מלפנים ומאחור). האתגר החדש = כתום חזק, שרירים שעובדים בתחנה = כתום עמום, השאר אפור.
 
 // כל אזור: רשימת צורות. e = אליפסה [cx, cy, rx, ry], p = פוליגון [[x,y]...]. x יחסי למרכז הדמות. כל צורה משוכפלת לשני הצדדים אם mirror.
 const FRONT = {
@@ -33,9 +33,9 @@ function shapes(def, cx) {
   return out.join('');
 }
 
-function figure(map, cx, main, sec, label) {
+function figure(map, cx, main, active, label) {
   const parts = Object.entries(map).map(([k, def]) => {
-    const cls = main.includes(k) ? 'bm-main' : sec.includes(k) ? 'bm-sec' : 'bm-off';
+    const cls = main.includes(k) ? 'bm-main' : active.includes(k) ? 'bm-sec' : 'bm-off';
     return `<g class="${cls}">${shapes(def, cx)}</g>`;
   }).join('');
   return `<g>
@@ -48,9 +48,10 @@ function figure(map, cx, main, sec, label) {
   </g>`;
 }
 
-export function bodyMap(focus, { small = false } = {}) {
+// main = אזורי האתגר החדש, active = כל השרירים שעובדים בתחנה
+export function bodyMap({ main, active }, { small = false } = {}) {
   return `<svg class="bodymap${small ? ' small' : ''}" viewBox="0 0 190 192" aria-hidden="true">
-    ${figure(FRONT, 48, focus.main, focus.sec, 'מלפנים')}
-    ${figure(BACK, 142, focus.main, focus.sec, 'מאחור')}
+    ${figure(FRONT, 48, main, active, 'מלפנים')}
+    ${figure(BACK, 142, main, active, 'מאחור')}
   </svg>`;
 }

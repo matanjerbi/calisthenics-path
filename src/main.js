@@ -5,8 +5,10 @@ import { mountAnim } from './anim.js';
 import { EX, TRACKS, TRACK, LADDER, unitLabel, KIND, optRx } from './data/exercises.js';
 import { STATIONS, ZONES, zoneOf } from './data/stations.js';
 import * as store from './state.js';
-import { FOCUS, regionNames } from './data/focus.js';
+import { FOCUS, REGIONS, regionNames } from './data/focus.js';
 import { bodyMap } from './bodymap.js';
+import { activeFor } from './data/muscles.js';
+const mapOf = (id) => ({ main: FOCUS[id].main, active: activeFor(ST(id)) });
 import { buildWorkouts, estimateMinutes, WARMUP, suggestFor, optionalFor } from './workout.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -149,11 +151,11 @@ function renderStationCard() {
   const label = s === 'done' ? '✅ הושלמה' : s === 'current' ? '🔥 התחנה הנוכחית שלך' : `🔒 נפתחת אחרי תחנה ${st.id - 1}`;
   $('#stationCard').innerHTML = `
     <div class="sc-num ${s}">${st.id}</div>
-    <div class="sc-mini">${bodyMap(FOCUS[st.id], { small: true })}</div>
+    <div class="sc-mini">${bodyMap(mapOf(st.id), { small: true })}</div>
     <div class="sc-body">
       <div class="sc-zone" style="color:${z.color}">${z.he}</div>
       <div class="sc-name">${st.name}</div>
-      <div class="sc-focus">🎯 ${FOCUS[st.id].title}</div>
+      <div class="sc-focus">⚡ האתגר: ${FOCUS[st.id].title}</div>
       <div class="sc-meta">${label} · ${p}/${st.c.length} יעדים${st.milestone ? ` · <span class="ms">${st.milestone}</span>` : ''}</div>
     </div>
     <button class="btn sm" id="btnEnter">כניסה</button>`;
@@ -163,15 +165,22 @@ function renderStationCard() {
 // ───────── מוקד התחנה: על מה עובדים בגוף ─────────
 function focusBox(id) {
   const f = FOCUS[id];
+  const others = activeFor(ST(id)).filter((m) => !f.main.includes(m));
   return `<div class="focus-box">
-    ${bodyMap(f)}
+    <div class="focus-map">${bodyMap(mapOf(id))}
+      <div class="bm-legend"><span><i class="lg main"></i>האתגר</span><span><i class="lg sec"></i>עובד בתחנה</span></div>
+    </div>
     <div class="focus-txt">
-      <div class="focus-k">🎯 המוקד של התחנה</div>
+      <div class="focus-k">⚡ האתגר החדש בתחנה</div>
       <div class="focus-title">${f.title}</div>
       <p>${f.why}</p>
-      <div class="focus-tags"><span class="tg main">עיקרי</span>${regionNames(f.main)}</div>
-      ${f.sec.length ? `<div class="focus-tags"><span class="tg sec">משני</span>${regionNames(f.sec)}</div>` : ''}
+      <div class="focus-tags"><span class="tg main">האתגר</span>${regionNames(f.main)}</div>
     </div>
+  </div>
+  <div class="active-box">
+    <div class="focus-k">💪 שרירים שעובדים בתחנה</div>
+    <div class="active-list">${f.main.map((m) => `<span class="am main">${REGIONS[m]}</span>`).join('')}${others.map((m) => `<span class="am">${REGIONS[m]}</span>`).join('')}</div>
+    <div class="hint">לפי כל התרגילים בתנאי המעבר — לא רק האתגר.</div>
   </div>`;
 }
 
@@ -324,11 +333,11 @@ function celebrate(fromId, toId) {
     <p>${st.name}${st.milestone ? ` · ${st.milestone}` : ''}</p>
     ${next ? `<div class="next-box">${newZone ? `<div class="nz">אזור חדש נפתח: <b>${zTo.he}</b></div>` : ''}התחנה הבאה: <b>${toId} · ${next.name}</b></div>
     <div class="focus-shift">
-      <div><span>סיימת לעבוד על</span><b>${FOCUS[fromId].title}</b></div>
+      <div><span>האתגר שהשלמת</span><b>${FOCUS[fromId].title}</b></div>
       <div class="arrow">←</div>
-      <div><span>עכשיו עובדים על</span><b>${FOCUS[toId].title}</b></div>
+      <div><span>האתגר הבא</span><b>${FOCUS[toId].title}</b></div>
     </div>
-    ${bodyMap(FOCUS[toId])}` : '<div class="next-box">הגעת לפסגה. שולט בכל מיומנויות הקליסטניקס הגדולות. 🏔️</div>'}
+    ${bodyMap(mapOf(toId))}` : '<div class="next-box">הגעת לפסגה. שולט בכל מיומנויות הקליסטניקס הגדולות. 🏔️</div>'}
     <button class="btn big" id="celGo">${next ? 'ממשיכים לטפס ⛰️' : 'איזה מסע! 🙌'}</button>
   </div>`);
   const conf = $('.confetti', n);

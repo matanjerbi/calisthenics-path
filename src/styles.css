@@ -311,3 +311,15 @@ textarea { width: 100%; margin-top: 10px; font-family: monospace; font-size: 11p
 .focus-shift > div:last-child b { color: var(--accent2); }
 .focus-shift .arrow { color: var(--accent2); font-size: 20px; font-weight: 800; }
 .celebrate .bodymap { margin: 6px auto 10px; max-width: 150px; }
+.bm-sec { fill: #7a5a3a; }
+.focus-map { width: 42%; flex: none; }
+.focus-box .focus-map .bodymap { width: 100%; }
+.bm-legend { display: flex; justify-content: center; gap: 10px; font-size: 11px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+.lg { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
+.lg.main { background: #ff8a2a; }
+.lg.sec { background: #7a5a3a; }
+.active-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin: 8px 0 4px; }
+.active-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.am { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid var(--line); }
+.am.main { background: rgba(255,138,42,.18); border-color: #ff8a2a; color: var(--accent2); font-weight: 700; }
+.active-box .hint { font-size: 11.5px; color: var(--muted); }

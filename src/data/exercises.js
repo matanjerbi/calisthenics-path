@@ -18,6 +18,9 @@ export const TRACKS = [
   { id: 'planche', he: 'Planche',           icon: '✈️', group: 'B' },
   { id: 'flag',    he: 'דגל אדם',          icon: '🚩', group: 'A' },
   { id: 'mu',      he: 'Muscle-up',         icon: '⚡', group: 'A' },
+  // מסלולי רשות – לא חלק מתנאי המעבר ולא ממבחן המיקום
+  { id: 'flow',    he: 'זרימה וקואורדינציה', icon: '🌀', group: 'X', optional: true },
+  { id: 'free',    he: 'פריסטייל',          icon: '💥', group: 'X', optional: true },
 ];
 
 const yt = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
@@ -261,6 +264,66 @@ export const EXERCISES = [
   { id: 'muscle_up', track: 'mu', he: 'Muscle-up נקי', en: 'Strict bar muscle-up', unit: 'reps', anim: 'muscle_up', equip: 'מוט מתח',
     cues: ['מתחילים מתלייה סטטית', 'משיכה מתפרצת עד המותניים', 'מעבר מהיר ודחיפה לנעילה'],
     mistakes: ['קיפינג גדול', 'מעבר עם "עוף" (יד אחרי יד)'], yt: yt('strict bar muscle up tutorial') },
+  // ───── רשות: זרימה וקואורדינציה ─────  (min = התחנה שממנה מומלץ)
+  { id: 'beast_crawl', track: 'flow', min: 1, kind: 'flow', he: 'זחילת חיה (Beast crawl)', en: 'Beast crawl', unit: 'sec', anim: 'beast_crawl', equip: 'רצפה',
+    rx: { sets: 3, target: 30, rest: 45, text: '3 × 30 שנ\' זחילה קדימה ואחורה' },
+    cues: ['ידיים מתחת לכתפיים, ברכיים מתחת לאגן ומרחפות 3-5 ס"מ מהרצפה', 'זזים יד ורגל נגדיות ביחד', 'גב שטוח – כאילו יש כוס מים על הגב'],
+    mistakes: ['ישבן גבוה מדי', 'ברכיים נוגעות ברצפה'], yt: yt('beast crawl animal flow tutorial') },
+  { id: 'crab_reach', track: 'flow', min: 1, kind: 'flow', he: 'Crab reach', en: 'Crab reach', unit: 'reps', side: true, anim: 'crab_reach', equip: 'רצפה',
+    rx: { sets: 3, target: 6, rest: 45, text: '3 × 6 לכל צד, תנועה איטית ומבוקרת' },
+    cues: ['ישיבה עם ידיים מאחור ורגליים קדימה', 'דוחפים את האגן למעלה ומושיטים יד מעל הראש לאחור', 'פותחים את החזה והכתף'],
+    mistakes: ['אגן שלא עולה עד הסוף', 'מרפק כפוף ביד התומכת'], yt: yt('crab reach animal flow') },
+  { id: 'underswitch', track: 'flow', min: 2, kind: 'flow', he: 'Underswitch', en: 'Underswitch', unit: 'reps', side: true, anim: 'underswitch', equip: 'רצפה',
+    rx: { sets: 3, target: 6, rest: 45, text: '3 × 6 לכל צד, מעבר רציף' },
+    cues: ['מעמידת חיה מרימים יד אחת', 'מעבירים את הרגל הנגדית מתחת לגוף לצד השני', 'נוחתים בישיבת סרטן וחוזרים'],
+    mistakes: ['גוף "קורס" במעבר', 'עצירה באמצע במקום תנועה זורמת'], yt: yt('animal flow underswitch tutorial') },
+  { id: 'lateral_ape', track: 'flow', min: 3, kind: 'flow', he: 'קפיצת קוף לצד (Lateral ape)', en: 'Lateral ape', unit: 'reps', side: true, anim: 'lateral_ape', equip: 'רצפה',
+    rx: { sets: 3, target: 5, rest: 45, text: '3 × 5 לכל כיוון' },
+    cues: ['סקוואט עמוק עם ידיים על הרצפה לצד', 'מעבירים משקל לידיים וקופצים עם הרגליים לצד', 'נוחתים רך בסקוואט'],
+    mistakes: ['ידיים רחוקות מדי', 'נחיתה רועשת על העקבים'], yt: yt('lateral ape animal flow tutorial') },
+  { id: 'side_kickthrough', track: 'flow', min: 6, kind: 'flow', he: 'Side kickthrough', en: 'Side kickthrough', unit: 'reps', side: true, anim: 'underswitch', equip: 'רצפה',
+    rx: { sets: 3, target: 6, rest: 45, text: '3 × 6 לכל צד, עם בעיטה מלאה' },
+    cues: ['כמו Underswitch – אבל הרגל נבעטת ישר קדימה', 'היד התומכת ישרה, כתף פעילה', 'הגוף מסתובב, האגן גבוה'],
+    mistakes: ['רגל בועטת כפופה', 'שקיעה בכתף התומכת'], yt: yt('side kickthrough animal flow') },
+  { id: 'kip_up', track: 'flow', min: 8, kind: 'flow', he: 'Kip-up (קימת קפיץ)', en: 'Kip-up', unit: 'reps', anim: 'kip_up', equip: 'משטח רך',
+    rx: { sets: 3, target: 3, rest: 60, text: '3 × 3 ניסיונות, על משטח רך' },
+    cues: ['מגלגלים את הרגליים מעל הראש, ידיים ליד האוזניים', 'בועטים חזק קדימה-למעלה ודוחפים עם הידיים', 'נוחתים עם רגליים מתחת לאגן'],
+    mistakes: ['בעיטה לגובה ולא קדימה', 'דחיפה חלשה מהידיים'], yt: yt('kip up tutorial beginner') },
+
+  // ───── רשות: פריסטייל ─────
+  { id: 'clap_pushup', track: 'free', min: 5, kind: 'free', he: 'שכיבות סמיכה עם מחיאה', en: 'Clap push-up', unit: 'reps', anim: 'clap_pushup', equip: 'רצפה',
+    rx: { sets: 3, target: 5, rest: 90, text: '3 × 3–6 מתפרצות' },
+    cues: ['יורדים מבוקר ודוחפים מהר ככל האפשר', 'מחיאה מהירה מול החזה', 'נוחתים עם מרפקים מעט כפופים'],
+    mistakes: ['נחיתה עם ידיים נעולות', 'אגן שוקע בדחיפה'], yt: yt('clap push up tutorial') },
+  { id: 'bar_traverse', track: 'free', min: 7, kind: 'free', he: 'הליכה על המוט (Traverse)', en: 'Bar traverse', unit: 'reps', anim: 'bar_traverse', equip: 'מוט מתח',
+    rx: { sets: 3, target: 6, rest: 90, text: '3 × 6 צעדים לכל כיוון' },
+    cues: ['תלייה עם כתפיים פעילות', 'זזים יד אחרי יד לאורך המוט', 'הגוף יציב, בלי נדנוד'],
+    mistakes: ['תלייה פסיבית בכתפיים', 'קפיצה במקום צעד מבוקר'], yt: yt('pull up bar traverse lateral walk') },
+  { id: 'explosive_pullup', track: 'free', min: 8, kind: 'free', he: 'מתח מתפרץ', en: 'Explosive pull-up', unit: 'reps', anim: 'explosive_pullup', equip: 'מוט מתח',
+    rx: { sets: 3, target: 4, rest: 120, text: '3 × 3–5, כמה שיותר גבוה' },
+    cues: ['מתחילים מתלייה סטטית', 'מושכים בכל הכוח – המטרה: חזה/מותניים מעל המוט', 'יורדים מבוקר'],
+    mistakes: ['קיפינג', 'ירידה חופשית'], yt: yt('explosive pull ups tutorial') },
+  { id: 'typewriter', track: 'free', min: 11, kind: 'free', he: 'מתח Typewriter', en: 'Typewriter pull-up', unit: 'reps', side: true, anim: 'typewriter', equip: 'מוט מתח',
+    rx: { sets: 3, target: 3, rest: 120, text: '3 × 3 מעברים לכל צד' },
+    cues: ['עולים למעלה באחיזה רחבה', 'זזים מיד ליד כשהסנטר מעל המוט', 'היד הרחוקה מתיישרת'],
+    mistakes: ['ירידה מתחת למוט באמצע', 'תנועה מהירה מדי'], yt: yt('typewriter pull up tutorial') },
+  { id: 'clap_pullup', track: 'free', min: 14, kind: 'free', he: 'מתח עם מחיאה / החלפת אחיזה', en: 'Clap pull-up', unit: 'reps', anim: 'clap_pullup', equip: 'מוט מתח',
+    rx: { sets: 3, target: 3, rest: 150, text: '3 × 2–4' },
+    cues: ['מתח מתפרץ עד המותניים', 'עוזבים את המוט לרגע בנקודה הגבוהה', 'תופסים מחדש עם מרפקים מעט כפופים'],
+    mistakes: ['עזיבה מוקדמת מדי', 'תפיסה עם ידיים ישרות – מסוכן למרפק'], yt: yt('clap pull up tutorial') },
+  { id: 'around_world', track: 'free', min: 15, kind: 'free', he: 'Around the world', en: 'Around the world pull-up', unit: 'reps', anim: 'around_world', equip: 'מוט מתח',
+    rx: { sets: 3, target: 3, rest: 120, text: '3 × 3 סיבובים לכל כיוון' },
+    cues: ['עולים למעלה ומקיפים את המוט עם הראש בחצי עיגול', 'צד אחד → מעל → צד שני → למטה', 'תנועה רציפה ונשלטת'],
+    mistakes: ['ירידה לפני שהעיגול הושלם', 'נדנוד ברגליים'], yt: yt('around the world pull ups tutorial') },
+  { id: 'mu_combo', track: 'free', min: 15, kind: 'free', he: 'קומבו: Muscle-up → מקבילים → Skin the cat', en: 'MU combo', unit: 'reps', anim: 'muscle_up', equip: 'מוט מתח',
+    rx: { sets: 3, target: 2, rest: 150, text: '3 × 1–2 קומבו רצוף' },
+    cues: ['Muscle-up נקי', '2-3 מקבילים על המוט', 'ירידה מבוקרת וסיבוב Skin the cat'],
+    mistakes: ['חוסר שליטה בירידה', 'עייפות באחיזה – לעצור בזמן'], yt: yt('calisthenics freestyle combo muscle up skin the cat') },
+  { id: 'pushup_360', track: 'free', min: 17, kind: 'free', he: 'שכיבת סמיכה 360', en: '360 push-up', unit: 'reps', anim: 'clap_pushup', equip: 'משטח רך',
+    rx: { sets: 3, target: 2, rest: 150, text: '3 × 1–3, על משטח רך' },
+    cues: ['דחיפה מתפרצת מאוד עם הידיים וגם עם הרגליים', 'מסתובבים סביב ציר הגוף באוויר', 'נוחתים בשכיבת סמיכה'],
+    mistakes: ['ניסיון לפני ששולטים בשכיבות סמיכה עם מחיאה', 'נחיתה על הפנים – להתחיל עם 180'], yt: yt('360 push up tutorial') },
+
 ];
 
 export const EX = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
@@ -268,6 +331,7 @@ export const TRACK = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
 export const LADDER = Object.fromEntries(TRACKS.map((t) => [t.id, EXERCISES.filter((e) => e.track === t.id).map((e) => e.id)]));
 export const ladderIndex = (exId) => LADDER[EX[exId].track].indexOf(exId);
 
+export const OPTIONAL = EXERCISES.filter((e) => TRACK[e.track].optional);
 export const unitLabel = (ex, v) => {
   const u = ex.unit === 'sec' ? 'שנ\'' : (v === 1 ? 'חזרה' : 'חזרות');
   return `${v} ${u}${ex.side ? (ex.track === 'legs' ? ' לכל רגל' : ex.track === 'pull' ? ' לכל יד' : ' לכל צד') : ''}`;

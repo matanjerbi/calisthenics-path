@@ -11,6 +11,7 @@ const fresh = () => ({
   placement: null,   // { trackId: { ex, v } }
   reminders: { enabled: false, days: [1, 3, 5], time: '19:00' },
   lastWorkout: null,
+  freestyle: false,  // תרגילי רשות באימונים
 });
 
 let S = load();

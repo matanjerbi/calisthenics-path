@@ -5,7 +5,7 @@ import { mountAnim } from './anim.js';
 import { EX, TRACKS, TRACK, LADDER, unitLabel } from './data/exercises.js';
 import { STATIONS, ZONES, zoneOf } from './data/stations.js';
 import * as store from './state.js';
-import { buildWorkouts, estimateMinutes, WARMUP, suggestFor } from './workout.js';
+import { buildWorkouts, estimateMinutes, WARMUP, suggestFor, optionalFor, optionalLocked } from './workout.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -182,6 +182,7 @@ function openStation(id) {
       </div>
       ${locked ? `<div class="lock-note">🔒 התחנה נעולה – אפשר להציץ ולהתכונן. היא תיפתח אחרי שתסיים את תחנה ${store.currentStationId()}.</div>` : ''}
       ${s === 'done' ? `<div class="done-note">✅ התחנה הושלמה! כל הכבוד.</div>` : ''}
+      <button class="free-btn" data-free>🎨 פריסטייל וזרימה <span>· רשות · ${optionalFor(id).length} תרגילים${optionalFor(id).some((e) => e.min === id) ? ' · <b>חדש כאן!</b>' : ''}</span>${store.state().freestyle ? '<em>פעיל באימונים ✓</em>' : ''}</button>
       <div class="seg">
         <button data-tab="goals" class="${tab === 'goals' ? 'on' : ''}">תנאי מעבר</button>
         <button data-tab="ex" class="${tab === 'ex' ? 'on' : ''}">תרגילים</button>
@@ -228,7 +229,7 @@ function openStation(id) {
       body.innerHTML = `<div class="card warm"><h4>🔥 חימום (לפני כל אימון)</h4><ul>${WARMUP.map(warmLi).join('')}</ul></div>` +
         ws.map((w, i) => `<div class="card wo">
           <div class="wo-head"><h4>${w.title}</h4><span class="pill">~${estimateMinutes(w)} דק'</span></div>
-          <ol>${w.items.map((it) => `<li><b>${EX[it.ex].he}</b>${it.assist ? ' <span class="pill sm">עזר</span>' : ''}<br><span class="muted">${it.text}</span>${planLine(it)}</li>`).join('')}</ol>
+          <ol>${w.items.map((it) => `<li><b>${EX[it.ex].he}</b>${it.assist ? ' <span class="pill sm">עזר</span>' : ''}${it.optional ? ' <span class="pill sm free">רשות</span>' : ''}<br><span class="muted">${it.text}</span>${planLine(it)}</li>`).join('')}</ol>
           <button class="btn full" data-w="${i}">▶ התחל אימון</button></div>`).join('') +
         `<p class="hint">האימון נבנה מהיעדים שעוד לא סימנת בתחנה. מומלץ 3 אימונים בשבוע (A/B לסירוגין), והאימון הקצר – בימים שביניהם.</p>`;
       bindYt(body);
@@ -236,10 +237,41 @@ function openStation(id) {
     }
     n.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
     $('[data-close]', n).onclick = () => closeLayer();
+    $('[data-free]', n).onclick = () => openFreestyle(id, render);
   };
   render();
   openLayer(n, { onClose: () => cleanups.forEach((f) => f()) });
   n._render = render;
+}
+
+function openFreestyle(sid, onChange) {
+  const n = el(`<div class="sheet free-sheet"></div>`);
+  let cleanups = [];
+  const render = () => {
+    cleanups.forEach((f) => f()); cleanups = [];
+    const on = store.state().freestyle;
+    const open = optionalFor(sid), locked = optionalLocked(sid);
+    const card = (e) => `<div class="ex-card" data-ex="${e.id}"><div class="ex-anim" data-anim="${e.anim}"></div>
+      <div class="kind ${e.kind}">${e.kind === 'flow' ? '🌀 זרימה' : '💥 פריסטייל'}${e.min === sid ? ' · חדש!' : ''}</div>
+      <div class="ex-name">${e.he}</div><div class="ex-target">${e.rx.text}</div></div>`;
+    n.innerHTML = `<div class="ex-top"><button class="x" data-close>✕</button><div class="track-tag">תחנה ${sid} · ${ST(sid).name}</div></div>
+      <h2>🎨 פריסטייל וזרימה</h2>
+      <p class="hint">תרגילי רשות בסגנון פריסטייל קליסטניקס ו-Animal Flow: קואורדינציה, זרימה ותנועות מתפרצות. הם לא חלק מתנאי המעבר. בכל תחנה נפתחים תרגילים שמתאימים לרמה שלך.</p>
+      <label class="switch-row card"><span><b>להוסיף לאימונים שלי</b><br><span class="muted">תרגיל זרימה בתחילת כל אימון ותרגיל פריסטייל בסוף, מתחלפים בין אימונים</span></span><input type="checkbox" id="freeOn" ${on ? 'checked' : ''}></label>
+      <h3 class="sub">פתוחים בתחנה הזו (${open.length})</h3>
+      <div class="ex-grid">${open.map(card).join('')}</div>
+      ${locked.length ? `<h3 class="sub">🔒 נפתחים בהמשך המסלול</h3><div class="locked-list">${locked.map((e) => `<button class="lk" data-ex="${e.id}"><span>${e.kind === 'flow' ? '🌀' : '💥'} ${e.he}</span><span class="muted">תחנה ${e.min}</span></button>`).join('')}</div>` : ''}`;
+    n.querySelectorAll('.ex-anim').forEach((a) => cleanups.push(mountAnim(a, a.dataset.anim)));
+    n.querySelectorAll('[data-ex]').forEach((c) => c.onclick = () => openExercise(c.dataset.ex, null));
+    $('#freeOn', n).onchange = (e) => {
+      store.state().freestyle = e.target.checked; store.save();
+      toast(e.target.checked ? '🎨 תרגילי הרשות נוספו לאימונים' : 'תרגילי הרשות הוסרו מהאימונים');
+      renderToday(); onChange && onChange(); render();
+    };
+    $('[data-close]', n).onclick = () => closeLayer();
+  };
+  render();
+  openLayer(n, { onClose: () => cleanups.forEach((f) => f()) });
 }
 
 function markDone(sid, exId) {
@@ -295,6 +327,7 @@ function openExercise(exId, sid) {
     <div class="ex-hero"></div>
     <h2>${ex.he}</h2><div class="en">${ex.en}</div>
     ${cond ? `<div class="target-big">🎯 יעד בתחנה ${sid}: <b>${unitLabel(ex, cond.v)}</b></div>` : ''}
+    ${ex.rx ? `<div class="target-big">🎨 תרגיל רשות · מומלץ מתחנה ${ex.min}<br><b>${ex.rx.text}</b></div>` : ''}
     <div class="row chips"><span class="pill">🧰 ${ex.equip}</span>${best.best ? `<span class="pill good">🏅 שיא: ${best.best} ${ex.unit === 'sec' ? 'שנ\'' : 'חזרות'}</span>` : ''}</div>
     <button class="btn yt" id="ytBtn">▶ הדגמה ביוטיוב</button>
     <div class="card"><h4>✅ איך מבצעים</h4><ul>${ex.cues.map((c) => `<li>${c}</li>`).join('')}</ul></div>
@@ -480,7 +513,7 @@ function openPlacement(first = false) {
     <div class="ex-top"><button class="x" data-close>✕</button></div>
     <h2>🧭 מבחן מיקום</h2>
     <p class="muted">לכל מסלול – בחר את השלב הקשה ביותר שאתה מצליח לבצע נקי, וכמה. אם לא ניסית – השאר "עוד לא". אפשר להתחיל מהתחלה ולסמן ידנית.</p>
-    <div class="place-list">${TRACKS.map((t) => `
+    <div class="place-list">${TRACKS.filter((t) => !t.optional).map((t) => `
       <div class="place-row" data-t="${t.id}">
         <div class="pr-title">${t.icon} ${t.he}</div>
         <div class="row">

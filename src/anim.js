@@ -175,6 +175,43 @@ export const ANIMS = {
   one_knee_flag: { hold: true, eq: [pole], frames: [{ ...flagArms, t: -180, l: [0, 0], m: [40, -40] }] },
   straddle_flag: { hold: true, eq: [pole], frames: [{ ...flagArms, t: -180, l: [6, 6], m: [-6, -6] }] },
   full_flag: { hold: true, eq: [pole], frames: [{ ...flagArms, t: -180, l: [0, 0] }] },
+
+  // ───── רשות ─────
+  beast_crawl: { eq: [], frames: [
+    { t: 0, a: [-92, -92], anchor: 'hand1', at: [122, GY], ik: [74, GY], bend: 1 },
+    { t: 2, a: [-80, -95], anchor: 'hand1', at: [132, GY], ik: [80, GY], bend: 1 }], durs: [700, 700] },
+  crab_reach: { eq: [], frames: [
+    { t: 120, a: [-115, -115], b: [-115, -115], anchor: 'hand1', at: [70, GY], ik: [128, GY], bend: 1 },
+    { t: 165, a: [-100, -100], b: [175, 175], anchor: 'hand1', at: [70, GY], ik: [128, GY], bend: 1 }], durs: [1100, 1100] },
+  underswitch: { eq: [], frames: [
+    { t: 0, a: [-92, -92], anchor: 'hand1', at: [122, GY], ik: [74, GY], bend: 1 },
+    { t: 35, a: [-100, -100], b: [60, 60], l: [-10, -10], anchor: 'hand1', at: [122, GY], ik2: [70, GY], bend: 1 }], durs: [900, 900] },
+  lateral_ape: { eq: [], frames: [
+    { t: 40, a: [-80, -80], l: [-20, -110], anchor: 'foot1', at: [90, GY] },
+    { t: 10, a: [-90, -90], l: [40, -60], anchor: 'hand1', at: [118, GY] }], durs: [700, 700] },
+  kip_up: { eq: [], frames: [
+    { t: 180, a: [175, 120], l: [110, 110], anchor: 'hip', at: [100, GY - 4] },
+    { t: 120, a: [-150, -150], l: [40, -30], anchor: 'hip', at: [100, GY - 30] },
+    { t: 75, a: [0, 0], l: [-40, -120], anchor: 'foot1', at: [110, GY] }], durs: [700, 500, 1000] },
+  clap_pushup: { eq: [], frames: [
+    { t: 24.6, a: [-85, -85], anchor: 'hand1', at: [130, GY], ik: [62, GY] },
+    { t: 8, a: [-150, -12], anchor: 'hand1', at: [130, GY], ik: [62, GY] },
+    { t: 36, a: [-40, -40], anchor: 'hand1', at: [148, GY - 16], ik: [62, GY] }], durs: [800, 350, 700] },
+  bar_traverse: { eq: [['bar', 100, 28]], frames: [
+    { t: 90, a: [90, 90], b: [70, 70], l: [-92, -92], anchor: 'hand1', at: [86, 28] },
+    { t: 90, a: [110, 110], b: [90, 90], l: [-88, -88], anchor: 'hand2', at: [114, 28] }], durs: [900, 900] },
+  explosive_pullup: { eq: [bar], frames: [{ ...HANG, l: [-85, -85] }, { t: 105, a: [-30, 110], l: [-75, -75], anchor: 'hand1', at: BAR }], durs: [550, 1200] },
+  typewriter: { eq: [['bar', 100, 28]], frames: [
+    { t: 95, a: [-75, 95], b: [178, 178], l: [-82, -82], anchor: 'hand1', at: [118, 28] },
+    { t: 95, a: [0, 0], b: [-75, 95], l: [-82, -82], anchor: 'hand2', at: [82, 28] }], durs: [1200, 1200] },
+  clap_pullup: { eq: [bar], frames: [
+    { ...HANG, l: [-85, -85] },
+    { t: 105, a: [-30, 110], l: [-75, -75], anchor: 'hand1', at: BAR },
+    { t: 100, a: [-10, -10], l: [-80, -80], anchor: 'shoulder', at: [96, 26] }], durs: [550, 300, 900] },
+  around_world: { eq: [bar], frames: [
+    { t: 95, a: [-75, 95], l: [-82, -82], anchor: 'hand1', at: BAR },
+    { t: 75, a: [-110, 70], l: [-92, -92], anchor: 'hand1', at: BAR },
+    { t: 115, a: [-45, 110], l: [-72, -72], anchor: 'hand1', at: BAR }], durs: [900, 900, 900] },
   // Muscle-up
   muscle_up: { eq: [bar], ...MU_FRAMES(BAR, false) },
   low_bar_transition: { eq: [['bar', 100, 102]], ...MU_FRAMES([100, 102], true) },

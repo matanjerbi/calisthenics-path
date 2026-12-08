@@ -1,5 +1,5 @@
-import { EX, TRACK, LADDER, ladderIndex } from './data/exercises.js';
-import { isDone, lastSetsFor } from './state.js';
+import { EX, TRACK, LADDER, ladderIndex, OPTIONAL } from './data/exercises.js';
+import { isDone, lastSetsFor, state } from './state.js';
 
 const SKILL_TRACKS = ['hs', 'flag', 'planche', 'fl', 'bl', 'mu', 'lsit'];
 const order = (ex) => (SKILL_TRACKS.includes(EX[ex].track) ? 0 : 1);
@@ -56,6 +56,16 @@ export function buildWorkouts(st) {
   } else {
     out.push({ key: `${st.id}-F`, title: 'אימון מלא לתחנה', items });
   }
+  // תרגילי רשות: זרימה בהתחלה ופריסטייל בסוף – מתחלפים בין אימונים
+  if (state().freestyle) {
+    const flows = optionalFor(st.id).filter((e) => e.kind === 'flow');
+    const frees = optionalFor(st.id).filter((e) => e.kind === 'free');
+    const rot = state().sessions.length;
+    out.forEach((w, k) => {
+      if (flows.length) w.items.unshift(optItem(flows[(rot + k) % flows.length]));
+      if (frees.length) w.items.push(optItem(frees[(rot + k) % frees.length]));
+    });
+  }
   // אימון יומי קצר – 3 תרגילים, 2 סטים
   const short = list.slice(0, 3).map((c) => ({ ...itemFor(c, 2), rest: 60 }));
   out.push({ key: `${st.id}-S`, title: 'אימון יומי קצר · ~10 דק\'', items: short, short: true });
@@ -88,4 +98,10 @@ export function suggestFor(it) {
   let note = regressed ? 'האימון הקודם היה קשה יותר – היום שומרים על אותם מספרים' : sec ? 'עוד קצת זמן בכל החזקה מהפעם הקודמת' : 'חזרה אחת יותר מהפעם הקודמת בכל סט';
   if (best(last) >= it.target) note = '🎯 בפעם הקודמת כבר עמדת ביעד – אם הביצוע היה נקי, סמן הצלחה!';
   return { sets, last, mode: regressed ? 'hold' : 'up', note };
+}
+
+export const optionalFor = (stationId) => OPTIONAL.filter((e) => e.min <= stationId);
+export const optionalLocked = (stationId) => OPTIONAL.filter((e) => e.min > stationId);
+export function optItem(e) {
+  return { ex: e.id, sets: e.rx.sets, unit: e.unit, target: e.rx.target, rest: e.rx.rest, text: e.rx.text, optional: true };
 }

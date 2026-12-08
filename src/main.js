@@ -159,7 +159,8 @@ function renderStationCard() {
       <div class="sc-meta">${label} · ${p}/${st.c.length} יעדים${st.milestone ? ` · <span class="ms">${st.milestone}</span>` : ''}</div>
     </div>
     <button class="btn sm" id="btnEnter">כניסה</button>`;
-  $('#btnEnter').onclick = () => openStation(st.id);
+  // כל הכרטיס לחיץ (הכפתור נשאר כרמז ויזואלי)
+  $('#stationCard').onclick = () => openStation(st.id);
 }
 
 // ───────── מוקד התחנה: על מה עובדים בגוף ─────────

@@ -323,3 +323,5 @@ textarea { width: 100%; margin-top: 10px; font-family: monospace; font-size: 11p
 .am { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid var(--line); }
 .am.main { background: rgba(255,138,42,.18); border-color: #ff8a2a; color: var(--accent2); font-weight: 700; }
 .active-box .hint { font-size: 11.5px; color: var(--muted); }
+.station-card { cursor: pointer; transition: transform .12s; }
+.station-card:active { transform: scale(0.98); }

@@ -5,6 +5,8 @@ import { mountAnim } from './anim.js';
 import { EX, TRACKS, TRACK, LADDER, unitLabel, KIND, optRx } from './data/exercises.js';
 import { STATIONS, ZONES, zoneOf } from './data/stations.js';
 import * as store from './state.js';
+import { FOCUS, regionNames } from './data/focus.js';
+import { bodyMap } from './bodymap.js';
 import { buildWorkouts, estimateMinutes, WARMUP, suggestFor, optionalFor } from './workout.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -147,13 +149,30 @@ function renderStationCard() {
   const label = s === 'done' ? '✅ הושלמה' : s === 'current' ? '🔥 התחנה הנוכחית שלך' : `🔒 נפתחת אחרי תחנה ${st.id - 1}`;
   $('#stationCard').innerHTML = `
     <div class="sc-num ${s}">${st.id}</div>
+    <div class="sc-mini">${bodyMap(FOCUS[st.id], { small: true })}</div>
     <div class="sc-body">
       <div class="sc-zone" style="color:${z.color}">${z.he}</div>
       <div class="sc-name">${st.name}</div>
+      <div class="sc-focus">🎯 ${FOCUS[st.id].title}</div>
       <div class="sc-meta">${label} · ${p}/${st.c.length} יעדים${st.milestone ? ` · <span class="ms">${st.milestone}</span>` : ''}</div>
     </div>
     <button class="btn sm" id="btnEnter">כניסה</button>`;
   $('#btnEnter').onclick = () => openStation(st.id);
+}
+
+// ───────── מוקד התחנה: על מה עובדים בגוף ─────────
+function focusBox(id) {
+  const f = FOCUS[id];
+  return `<div class="focus-box">
+    ${bodyMap(f)}
+    <div class="focus-txt">
+      <div class="focus-k">🎯 המוקד של התחנה</div>
+      <div class="focus-title">${f.title}</div>
+      <p>${f.why}</p>
+      <div class="focus-tags"><span class="tg main">עיקרי</span>${regionNames(f.main)}</div>
+      ${f.sec.length ? `<div class="focus-tags"><span class="tg sec">משני</span>${regionNames(f.sec)}</div>` : ''}
+    </div>
+  </div>`;
 }
 
 // ───────── מסך תחנה ─────────
@@ -182,6 +201,7 @@ function openStation(id) {
       </div>
       ${locked ? `<div class="lock-note">🔒 התחנה נעולה – אפשר להציץ ולהתכונן. היא תיפתח אחרי שתסיים את תחנה ${store.currentStationId()}.</div>` : ''}
       ${s === 'done' ? `<div class="done-note">✅ התחנה הושלמה! כל הכבוד.</div>` : ''}
+      ${focusBox(id)}
       <button class="free-btn" data-free>🎨 תרגילי רשות היברידיים <span>· ${optionalFor(id).length} בתחנה · מתפרץ, קואורדינציה, סבולת ושריר</span>${store.optSelected(id).length ? `<em>${store.optSelected(id).length} באימונים ✓</em>` : ''}</button>
       <div class="seg">
         <button data-tab="goals" class="${tab === 'goals' ? 'on' : ''}">תנאי מעבר</button>
@@ -302,7 +322,13 @@ function celebrate(fromId, toId) {
     <div class="cel-emoji">${next ? (newZone ? '🗺️' : '🚩') : '🏆'}</div>
     <h2>תחנה ${fromId} הושלמה!</h2>
     <p>${st.name}${st.milestone ? ` · ${st.milestone}` : ''}</p>
-    ${next ? `<div class="next-box">${newZone ? `<div class="nz">אזור חדש נפתח: <b>${zTo.he}</b></div>` : ''}התחנה הבאה: <b>${toId} · ${next.name}</b></div>` : '<div class="next-box">הגעת לפסגה. שולט בכל מיומנויות הקליסטניקס הגדולות. 🏔️</div>'}
+    ${next ? `<div class="next-box">${newZone ? `<div class="nz">אזור חדש נפתח: <b>${zTo.he}</b></div>` : ''}התחנה הבאה: <b>${toId} · ${next.name}</b></div>
+    <div class="focus-shift">
+      <div><span>סיימת לעבוד על</span><b>${FOCUS[fromId].title}</b></div>
+      <div class="arrow">←</div>
+      <div><span>עכשיו עובדים על</span><b>${FOCUS[toId].title}</b></div>
+    </div>
+    ${bodyMap(FOCUS[toId])}` : '<div class="next-box">הגעת לפסגה. שולט בכל מיומנויות הקליסטניקס הגדולות. 🏔️</div>'}
     <button class="btn big" id="celGo">${next ? 'ממשיכים לטפס ⛰️' : 'איזה מסע! 🙌'}</button>
   </div>`);
   const conf = $('.confetti', n);

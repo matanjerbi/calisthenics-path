@@ -282,3 +282,32 @@ textarea { width: 100%; margin-top: 10px; font-family: monospace; font-size: 11p
 .gear.big { font-size: 13px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 180, 80, 0.1); border: 1px dashed rgba(255, 180, 80, 0.45); }
 .opt-add { flex: none; padding: 8px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; background: var(--card2); border: 1px solid var(--line); }
 .opt-add.on { background: rgba(124, 92, 255, 0.35); border-color: rgba(160, 130, 255, 0.7); }
+
+/* ── מוקד התחנה + מפת גוף ── */
+.bodymap { width: 100%; max-width: 170px; height: auto; display: block; }
+.bodymap.small { width: 44px; max-width: none; }
+.bodymap.small .bm-label { display: none; }
+.bm-off { fill: #2e3d5a; }
+.bm-sec { fill: #a8733a; }
+.bm-main { fill: #ff8a2a; }
+.bm-head { fill: #3a4a68; }
+.bm-label { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+.sc-mini { flex: none; display: grid; place-items: center; }
+.sc-focus { font-size: 13px; color: var(--accent2); font-weight: 600; margin-top: 1px; }
+.focus-box { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 12px 0 4px; }
+.focus-box .bodymap { width: 42%; flex: none; }
+.focus-txt { flex: 1; min-width: 0; }
+.focus-k { font-size: 12px; color: var(--muted); font-weight: 700; }
+.focus-title { font-size: 17px; font-weight: 800; color: var(--accent2); margin: 2px 0 4px; }
+.focus-txt p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; color: var(--text); }
+.focus-tags { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+.tg { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-left: 6px; color: #1a1206; }
+.tg.main { background: #ff8a2a; }
+.tg.sec { background: #a8733a; color: #fff; }
+.focus-shift { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; text-align: center; }
+.focus-shift > div:not(.arrow) { flex: 1; background: rgba(255,255,255,.06); border-radius: 12px; padding: 8px 6px; }
+.focus-shift span { display: block; font-size: 11.5px; color: var(--muted); }
+.focus-shift b { font-size: 14px; }
+.focus-shift > div:last-child b { color: var(--accent2); }
+.focus-shift .arrow { color: var(--accent2); font-size: 20px; font-weight: 800; }
+.celebrate .bodymap { margin: 6px auto 10px; max-width: 150px; }

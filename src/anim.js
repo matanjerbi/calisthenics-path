@@ -141,8 +141,8 @@ export const ANIMS = {
   // עמידת ידיים
   wall_walk: { eq: [['wall', 60]], frames: [{ t: -2, a: [-70, -70], anchor: 'hand1', at: [140, GY], ik: [62, GY - 30], bend: 1 }, { t: -79, a: [-90, -90], anchor: 'hand1', at: [72, GY], ik: [63, GY - 101], bend: 1 }], durs: [2500, 2500] },
   chest_wall_hs: { hold: true, eq: [['wall', 92]], frames: [{ t: -85, a: [-90, -90], l: [95, 95], anchor: 'hand1', at: [100, GY] }] },
-  kickup: { eq: [['wall', 118]], frames: [{ t: -20, a: [-90, -90], l: [-100, -100], m: [140, 140], anchor: 'hand1', at: [110, GY] }, { t: -92, a: [-90, -90], l: [88, 88], m: [86, 86], anchor: 'hand1', at: [110, GY] }], durs: [900, 1300] },
-  cartwheel_bail: { eq: [], frames: [{ t: -90, a: [-90, -90], l: [90, 90], m: [92, 92], anchor: 'hand1', at: [110, GY] }, { t: -30, a: [-90, -90], l: [-100, -100], m: [150, 150], anchor: 'hand1', at: [110, GY] }], durs: [1200, 1200] },
+  kickup: { eq: [['wall', 118]], frames: [{ t: -20, a: [-90, -90], l: [260, 260], m: [140, 140], anchor: 'hand1', at: [110, GY] }, { t: -92, a: [-90, -90], l: [88, 88], m: [86, 86], anchor: 'hand1', at: [110, GY] }], durs: [900, 1300] },
+  cartwheel_bail: { eq: [], frames: [{ t: -90, a: [-90, -90], l: [90, 90], m: [92, 92], anchor: 'hand1', at: [110, GY] }, { t: -30, a: [-90, -90], l: [260, 260], m: [150, 150], anchor: 'hand1', at: [110, GY] }], durs: [1200, 1200] },
   free_hs: { eq: [], frames: [{ ...HS, t: -88, l: [92, 92] }, { ...HS, t: -92, l: [88, 88] }], durs: [1400, 1400] },
   // HSPU
   pike_pushup: { eq: [], frames: [{ t: -20, a: [-70, -70], anchor: 'hand1', at: [130, GY], ik: [84, GY], bend: -1 }, { t: -35, a: [-170, -35], anchor: 'hand1', at: [130, GY], ik: [84, GY], bend: -1 }], durs: [1000, 1000] },
@@ -238,12 +238,12 @@ export const ANIMS = {
   burpee: { eq: [], frames: [
     { t: 90, a: [-90, -90], l: [-90, -90], anchor: 'foot1', at: [80, GY] },
     { t: 25, a: [-95, -95], l: [-20, -110], anchor: 'foot1', at: [80, GY] },
-    { t: 22, a: [-88, -88], l: [202, 202], anchor: 'foot1', at: [80, GY] },
+    { t: 22, a: [-88, -88], l: [-158, -158], anchor: 'foot1', at: [80, GY] },
     { t: 25, a: [-95, -95], l: [-20, -110], anchor: 'foot1', at: [80, GY] },
     { t: 92, a: [95, 95], l: [-90, -90], anchor: 'foot1', at: [80, GY - 22] }], durs: [400, 400, 450, 400, 700] },
   db_row: { eq: [['box', 112, 112, 60, 28]], holds: 'db', frames: [
     { t: 8, a: [-90, -90], b: [-88, -88], l: [-80, -95], anchor: 'foot1', at: [86, GY] },
-    { t: 8, a: [165, -80], b: [-88, -88], l: [-80, -95], anchor: 'foot1', at: [86, GY] }], durs: [900, 900] },
+    { t: 8, a: [-195, -80], b: [-88, -88], l: [-80, -95], anchor: 'foot1', at: [86, GY] }], durs: [900, 900] },
   goblet_squat: { eq: [], holds: 'kb', frames: [
     { t: 90, a: [-60, 115], l: [-90, -90], anchor: 'foot1', at: [100, GY] },
     { t: 60, a: [-40, 120], l: [-12, -105], anchor: 'foot1', at: [100, GY] }], durs: [1300, 900] },
